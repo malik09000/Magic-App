@@ -57,9 +57,9 @@ input,textarea,select{width:100%;background:#0e0a19;color:var(--text);border:1px
   <div class="field"><label>Email</label><input id="email" type="email" placeholder="Email address"></div>
   <div class="field"><label>Password</label><input id="password" type="password" placeholder="At least 6 characters"></div>
   <input id="displayName" placeholder="Display name (for sign up)">
-  <button class="primary full" id="authBtn">Sign In</button>
-  <button class="secondary full" id="googleBtn" type="button">Continue with Google</button>
-  <button class="secondary full" id="switchAuth">Create new account</button>
+  <button class="primary full" id="authBtn" type="button">Sign In</button>
+  <button class="secondary full" id="googleAuthBtn" type="button">Continue with Google</button>
+  <button class="secondary full" id="switchAuth" type="button">Create new account</button>
   <div class="muted" id="authMsg"></div>
  </div>
 </div>
@@ -104,7 +104,7 @@ input,textarea,select{width:100%;background:#0e0a19;color:var(--text);border:1px
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, updateProfile, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -123,25 +123,9 @@ window.go=go;window.openProfile=openProfile;window.createRoom=createRoom;window.
 function msg(s){$('authMsg').textContent=s}
 $('switchAuth').onclick=()=>{isSignup=!isSignup;$('authTitle').textContent=isSignup?'Create your MAGIC account':'Welcome to MAGIC';$('authBtn').textContent=isSignup?'Create Account':'Sign In';$('displayName').classList.toggle('hide',!isSignup);$('switchAuth').textContent=isSignup?'I already have an account':'Create new account';msg('')};
 $('displayName').classList.add('hide');
-
-// Google sign-in uses redirect, which is generally more reliable on mobile browsers.
-const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({prompt:'select_account'});
-$('googleBtn').onclick=async()=>{
-  try{
-    msg('Opening Google sign-in…');
-    await signInWithRedirect(auth,googleProvider);
-  }catch(e){
-    msg('Google sign-in failed: '+(e?.message||e));
-  }
-};
-
-// Surface errors returned after Firebase redirects back to this page.
-getRedirectResult(auth).catch(e=>{
-  msg('Google sign-in failed: '+(e?.message||e));
-});
-
-$('authBtn').onclick=async()=>{let email=$('email').value.trim(),pass=$('password').value,name=$('displayName').value.trim();try{if(isSignup){if(!name)throw Error('Enter your display name.');let c=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(c.user,{displayName:name});await setDoc(doc(db,'users',c.user.uid),{uid:c.user.uid,name,email,role:'member',coins:0,createdAt:serverTimestamp()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){msg(e.message)}};
+$('authBtn').onclick=async()=>{let email=$('email').value.trim(),pass=$('password').value,name=$('displayName').value.trim();try{msg('');if(!email||!pass)throw Error('Enter your email and password.');$('authBtn').disabled=true;if(isSignup){if(!name)throw Error('Enter your display name.');let c=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(c.user,{displayName:name});await setDoc(doc(db,'users',c.user.uid),{uid:c.user.uid,name,email,role:'member',coins:0,createdAt:serverTimestamp()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){msg(e.code?`${e.message} (${e.code})`:e.message)}finally{$('authBtn').disabled=false}};
+const googleProvider=new GoogleAuthProvider();
+$('googleAuthBtn').onclick=async()=>{try{msg('');$('googleAuthBtn').disabled=true;await signInWithPopup(auth,googleProvider)}catch(e){msg(e.code?`${e.message} (${e.code})`:e.message)}finally{$('googleAuthBtn').disabled=false}};
 onAuthStateChanged(auth,async u=>{user=u;if(!u){$('auth').classList.remove('hide');$('app').classList.add('hide');return}try{let r=doc(db,'users',u.uid),s=await getDoc(r);if(!s.exists()){await setDoc(r,{uid:u.uid,name:u.displayName||'MAGIC User',email:u.email,role:'member',coins:0,createdAt:serverTimestamp()});s=await getDoc(r)}userData=s.data();$('auth').classList.add('hide');$('app').classList.remove('hide');renderProfile();loadRooms();loadPosts('hot');listenRequests()}catch(e){alert('Firebase error: '+e.message)}});
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='profile')renderProfile();if(p==='inbox')loadConversations()}
 function openProfile(){go('profile')}
