@@ -1,235 +1,809 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#130d27">
-<title>MAGIC</title>
-<style>
-:root{--bg:#0c0917;--panel:#17112b;--panel2:#21183b;--purple:#6e42c8;--purple2:#a477ff;--gold:#f1c76b;--text:#f7f2ff;--muted:#aaa0bd;--line:#382b54;--good:#6cdaa3}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#493078 0,#211538 35%,#0c0917 76%);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
-button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:0}
-#app{max-width:540px;margin:auto;min-height:100vh;padding-bottom:82px}
-.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(90deg,#1d1434dd,#38245add);border-bottom:1px solid #ffffff16;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.logo{font-weight:1000;letter-spacing:5px;font-size:23px;color:#f4d58d;text-shadow:0 2px 20px #a477ff88}
-.top small{color:var(--muted)}.page{display:none;padding:17px}.page.active{display:block}
-h2{font-size:20px;margin:4px 0 14px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}
-.banner{height:150px;border-radius:22px;padding:20px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(115deg,#40216d,#7749b9 55%,#bd8d54);border:1px solid #f3d38a55;box-shadow:0 12px 30px #0005;margin-bottom:20px}
-.banner b{font-size:25px;letter-spacing:2px}.banner span{font-size:12px;margin-top:8px;color:#f8e9ce}
-.dots{display:flex;gap:6px;margin-top:12px}.dots i{height:5px;width:18px;border-radius:10px;background:#ffffff55}.dots i:first-child{background:#ffe0a0}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tile,.card{background:linear-gradient(145deg,#21183a,#151022);border:1px solid var(--line);border-radius:16px;padding:14px}
-.tile{text-align:center;min-height:82px}.tile .ico{font-size:23px;display:block;margin-bottom:7px}.tile b{font-size:12px}
-.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.room-card{background:linear-gradient(145deg,#2c1d4c,#171126);border:1px solid #8062ad66;border-radius:16px;overflow:hidden}
-.room-cover{height:82px;background:linear-gradient(120deg,#593b8c,#b98b62);display:flex;align-items:center;justify-content:center;font-size:25px}
-.room-info{padding:10px}.room-info b{font-size:12px;display:block}.room-info small{color:var(--muted);font-size:10px}
-.primary{background:linear-gradient(110deg,#7042c6,#a778ed);border:1px solid #c7a5ff55;border-radius:12px;padding:11px 15px;font-weight:750;box-shadow:0 5px 16px #6b3bb744}
-.secondary{background:#ffffff0b;border:1px solid var(--line);border-radius:12px;padding:10px 13px}
-.gold{color:var(--gold)}.full{width:100%}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.stack{display:grid;gap:10px}
-input,textarea,select{width:100%;background:#0e0a19;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}textarea{min-height:80px;resize:vertical}
-.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted)}
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(540px,100%);height:72px;background:#120d20f2;border-top:1px solid #ffffff1c;display:flex;justify-content:space-around;align-items:center;z-index:8;backdrop-filter:blur(16px)}
-.nav button{background:none;color:#988da9;font-size:10px;display:grid;gap:5px;justify-items:center;min-width:54px}.nav button span{font-size:20px}.nav button.active{color:var(--gold)}
-.profile-head{padding:18px;border-radius:18px;background:linear-gradient(120deg,#43266f,#201735);border:1px solid #8d69c055;margin-bottom:14px}
-.avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f1cf86,#8253be);font-size:23px;color:#20122e;font-weight:900}
-.list-row{display:flex;align-items:center;justify-content:space-between;padding:13px 4px;border-bottom:1px solid #ffffff12;font-size:13px}
-.pill{font-size:10px;color:var(--gold);border:1px solid #cda75b66;border-radius:30px;padding:4px 8px}
-.modal{position:fixed;inset:0;background:#05030bcc;z-index:20;display:none;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{width:min(540px,100%);max-height:88vh;overflow:auto;background:linear-gradient(160deg,#281a43,#100c1b);border:1px solid #8e70b555;border-radius:22px 22px 0 0;padding:20px 17px 28px}
-.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.room-full{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0,#39265d,#100c1b 70%);z-index:15;display:none;overflow:auto;padding:16px 15px 24px}.room-full.show{display:block}
-.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:13px 8px;margin:26px 0 18px}
-.seat{aspect-ratio:1;border-radius:50%;border:1px solid #b69ce788;background:#ffffff0a;display:grid;place-items:center;text-align:center;font-size:10px;color:#d9c9f2;position:relative}
-.seat.me{border:2px solid var(--gold);box-shadow:0 0 18px #c99b4b44}.seat em{font-style:normal;font-size:20px;display:block}
-.chatbox{height:120px;overflow:auto;background:#ffffff08;border-radius:12px;padding:9px;font-size:12px;margin:12px 0}
-.room-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}.room-actions button{padding:12px 4px;background:#ffffff0b;border:1px solid var(--line);border-radius:12px;font-size:11px}
-.auth{max-width:420px;margin:8vh auto;padding:20px}.hide{display:none!important}
-.post{padding:13px;border-radius:14px;background:#1a1429;border:1px solid var(--line);margin:10px 0}
-.notice{background:#2a1f3d;border:1px solid #72559a;border-radius:12px;padding:12px;font-size:12px;color:#e3d8f4}
-@media(min-width:540px){body{padding-bottom:10px}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#070913" />
+  <title>MAGIC — Voice & Social</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070913;
+      --card: rgba(17, 23, 42, 0.78);
+      --input: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.10);
+      --gold1: #f6d57f;
+      --gold2: #cf9932;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --good: #34d399;
+      --bad: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(79, 70, 229, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(212, 161, 62, 0.18), transparent 40%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .wrap { width: 100%; max-width: 400px; }
+    .brand { text-align: center; margin-bottom: 22px; }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: var(--gold1);
+      background: rgba(246, 213, 127, 0.10);
+      border: 1px solid rgba(246, 213, 127, 0.25);
+      margin-bottom: 10px;
+    }
+    .logo {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #ffffff 20%, var(--gold1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+    h2 { margin: 0 0 4px; font-size: 21px; font-weight: 700; }
+    .desc { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .google-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .google-btn:hover { background: rgba(255, 255, 255, 0.11); }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input-box { position: relative; display: flex; align-items: center; }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--gold1); }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold1), var(--gold2));
+      color: #161004;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 8px 24px rgba(212, 161, 62, 0.28);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .switch-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--gold1);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 18px;
+      text-align: center;
+      color: var(--bad);
+    }
+    .msg.ok { color: var(--good); }
+    .hide { display: none !important; }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 15px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .gold-text { color: var(--gold1); font-weight: 700; }
+  </style>
 </head>
 <body>
-<div id="auth" class="auth">
- <div class="logo" style="text-align:center;font-size:34px;margin:28px 0">MAGIC</div>
- <div class="card stack">
-  <h2 id="authTitle">Welcome to MAGIC</h2><div class="muted">Sign in or create your testing account</div>
-  <div class="field"><label>Email</label><input id="email" type="email" placeholder="Email address"></div>
-  <div class="field"><label>Password</label><input id="password" type="password" placeholder="At least 6 characters"></div>
-  <input id="displayName" placeholder="Display name (for sign up)">
-  <button class="primary full" id="authBtn">Sign In</button>
-  <button class="secondary full" id="switchAuth">Create new account</button>
-  <div class="muted" id="authMsg"></div>
- </div>
-</div>
-<div id="app" class="hide">
- <header class="top"><div class="logo">MAGIC</div><small id="topUser">Testing build</small><button class="secondary" onclick="openProfile()">My Profile</button></header>
- <main>
-  <section id="home" class="page active">
-   <div class="banner"><b id="bannerTitle">WELCOME TO MAGIC</b><span id="bannerSub">Your world. Your people. Your room.</span><div class="dots"><i></i><i></i><i></i></div></div>
-   <div class="section-head"><h3>Rankings</h3><span class="muted">Explore</span></div>
-   <div class="tiles">
-    <button class="tile" onclick="showRanking('Gift Ranking')"><span class="ico">🎁</span><b>Gift Ranking</b></button>
-    <button class="tile" onclick="showRanking('Family Ranking')"><span class="ico">👑</span><b>Family Ranking</b></button>
-    <button class="tile" onclick="showRanking('CP Ranking')"><span class="ico">💜</span><b>CP Ranking</b></button>
-   </div>
-   <div class="section-head"><h3>My Room</h3><button class="secondary" onclick="createRoom()">＋ Create</button></div>
-   <div id="myRoomHome" class="muted">You have not created a room yet.</div>
-   <div class="section-head"><h3>Hot Rooms</h3><span class="muted">Live rooms</span></div>
-   <div id="hotRooms" class="room-grid"></div>
-  </section>
-  <section id="mine" class="page"><div class="section-head"><h2>Mine</h2><button class="primary" onclick="createRoom()">＋ Create Room</button></div><h3 class="gold">My Room</h3><div id="myRoomMine" class="stack"></div><div class="section-head"><h3>Recently Visited</h3></div><div id="recentRooms" class="room-grid"></div></section>
-  <section id="discover" class="page"><div class="section-head"><h2>Discover</h2><button class="primary" onclick="newPost()">＋ Post</button></div><div class="row"><button class="secondary" onclick="loadPosts('hot')">HOT</button><button class="secondary" onclick="loadPosts('following')">FOLLOWING</button></div><div id="posts"></div></section>
-  <section id="inbox" class="page"><div class="section-head"><h2>Inbox</h2><div class="row"><button class="secondary" onclick="showFriends()">👥 Friends</button><button class="secondary" onclick="showRequests()">✉ Requests <span id="requestDot" class="gold"></span></button></div></div><div class="tiles"><button class="tile" onclick="simpleInfo('System Messages')"><span class="ico">📩</span><b>System Messages</b></button><button class="tile" onclick="simpleInfo('Notifications')"><span class="ico">🔔</span><b>Notifications</b></button></div><div class="section-head"><h3>Conversations</h3></div><div id="conversations" class="stack"></div></section>
-  <section id="profile" class="page">
-   <div class="profile-head"><div class="row"><div class="avatar" id="avatar">M</div><div><b id="profileName">MAGIC User</b><div class="muted" id="profileEmail"></div><div class="pill" id="rolePill">MEMBER</div></div></div><div class="row between" style="margin-top:18px"><div><div class="muted">MAGIC ID</div><b id="magicId">—</b></div><div><div class="muted">Virtual coins</div><b class="gold" id="coinBalance">0</b></div></div></div>
-   <div class="tiles"><button class="tile" onclick="openCenter('Wallet')"><span class="ico">👛</span><b>Wallet</b></button><button class="tile" onclick="openCenter('Settings')"><span class="ico">⚙️</span><b>Settings</b></button><button class="tile" onclick="openCenter('Gift Center')"><span class="ico">🎁</span><b>Gift Center</b></button></div>
-   <div class="section-head"><h3>Centers</h3></div><div class="stack" id="centers"></div>
-   <div class="section-head"><h3>Account</h3></div><button class="secondary full" onclick="signOut()">Sign Out</button>
-  </section>
- </main>
- <nav class="nav"><button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button><button data-page="mine" onclick="go('mine')"><span>▦</span>Mine</button><button data-page="discover" onclick="go('discover')"><span>✧</span>Discover</button><button data-page="inbox" onclick="go('inbox')"><span>✉</span>Inbox</button><button data-page="profile" onclick="go('profile')"><span>◉</span>Profile</button></nav>
-</div>
-<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheet-head"><h2 id="modalTitle">Center</h2><button class="secondary" onclick="closeModal()">✕</button></div><div id="modalBody" class="stack"></div></div></div>
-<div id="voiceRoom" class="room-full">
- <div class="row between"><button class="secondary" onclick="leaveRoom()">‹ Exit</button><button class="secondary" onclick="keepRoom()">Keep</button></div>
- <div class="row between" style="margin-top:18px"><div><div class="gold" style="font-size:22px">♛</div><b id="voiceRoomName">MAGIC Room</b><div class="muted" id="memberCount">1 member</div></div><div class="avatar">♛</div></div>
- <div class="seats" id="seats"></div>
- <div class="notice">Room announcement · Be respectful and enjoy the room.</div>
- <div class="chatbox" id="roomChat"></div>
- <div class="row"><input id="chatInput" placeholder="Write a message…"><button class="primary" onclick="sendRoomChat()">Send</button></div>
- <div class="room-actions"><button onclick="toggleMic()" id="micBtn">🎙 Mic On</button><button onclick="roomAction('Room Mute')">🔇 Room Mute</button><button onclick="roomAction('Inbox')">✉ Inbox</button><button onclick="roomMore()">••• More</button></div>
- <div class="muted" style="margin-top:10px" id="voiceStatus">Mic permission is requested only when you tap Mic.</div>
-</div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  <div class="wrap">
+    <div class="brand">
+      <div class="badge">LIVE VOICE ROOMS</div>
+      <div class="logo">MAGIC</div>
+      <div class="sub">Connect • Talk • Achieve Targets</div>
+    </div>
 
-const firebaseConfig = {
- apiKey:"AIzaSyA-2khnkqx8AUuWqYxZxJVTyylJaMBpD7E",
- authDomain:"magic-13121.firebaseapp.com",
- projectId:"magic-13121",
- storageBucket:"magic-13121.firebasestorage.app",
- messagingSenderId:"338461495605",
- appId:"1:338461495605:web:61e9c7b08bb0e28b983c7c",
- measurementId:"G-DFKHWCM9SJ"
-};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let user=null,userData=null,isSignup=false,currentRoom=null,micStream=null,roomUnsub=null,requestUnsub=null;
-const $=id=>document.getElementById(id);
-window.go=go;window.openProfile=openProfile;window.createRoom=createRoom;window.openCenter=openCenter;window.signOut=signOut;
-function msg(s){$('authMsg').textContent=s}
-function authError(e){
- const code=e?.code||'';
- const messages={
-  'auth/invalid-email':'Email address sahi nahi hai.',
-  'auth/user-not-found':'Is email ka account nahi mila. Pehle Create new account karein.',
-  'auth/wrong-password':'Password ghalat hai. Dobara check karein.',
-  'auth/invalid-credential':'Email ya password ghalat hai.',
-  'auth/email-already-in-use':'Is email par account pehle se bana hua hai. Sign In karein.',
-  'auth/weak-password':'Password kam az kam 6 characters ka hona chahiye.',
-  'auth/operation-not-allowed':'Firebase mein Email/Password sign-in enable nahi hai.',
-  'auth/network-request-failed':'Internet connection check karein.',
-  'auth/too-many-requests':'Bohat attempts ho chuki hain. Kuch dair baad dobara try karein.'
- };
- msg(messages[code] || (e?.message || 'Login nahi ho saka. Dobara try karein.') + (code ? ` (${code})` : ''));
-}
-$('switchAuth').onclick=()=>{
- isSignup=!isSignup;
- $('authTitle').textContent=isSignup?'Create your MAGIC account':'Welcome to MAGIC';
- $('authBtn').textContent=isSignup?'Create Account':'Sign In';
- $('displayName').classList.toggle('hide',!isSignup);
- $('switchAuth').textContent=isSignup?'I already have an account':'Create new account';
- msg('');
-};
-$('displayName').classList.add('hide');
-$('authBtn').onclick=async()=>{
- const email=$('email').value.trim();
- const pass=$('password').value;
- const name=$('displayName').value.trim();
- if(!email || !pass){msg('Email aur password dono enter karein.');return;}
- if(isSignup && !name){msg('Apna display name enter karein.');return;}
- if(isSignup && pass.length<6){msg('Password kam az kam 6 characters ka hona chahiye.');return;}
- const btn=$('authBtn');
- btn.disabled=true; btn.textContent=isSignup?'Creating account…':'Signing in…'; msg('');
- try{
-  if(isSignup){
-   const credential=await createUserWithEmailAndPassword(auth,email,pass);
-   try{await updateProfile(credential.user,{displayName:name});}catch(profileError){console.warn('Profile name update failed:',profileError);}
-   try{await setDoc(doc(db,'users',credential.user.uid),{uid:credential.user.uid,name,email,role:'member',coins:0,createdAt:serverTimestamp()});}catch(profileError){console.warn('User profile document will be created on sign-in:',profileError);}
-  }else{
-   await signInWithEmailAndPassword(auth,email,pass);
-  }
- }catch(e){authError(e);}
- finally{btn.disabled=false;btn.textContent=isSignup?'Create Account':'Sign In';}
-};
-onAuthStateChanged(auth,async u=>{
- user=u;
- if(!u){$('auth').classList.remove('hide');$('app').classList.add('hide');return;}
- // Open the app as soon as Firebase confirms the account; Firestore profile loading
- // must not trap a successfully signed-in user on the login screen.
- userData={uid:u.uid,name:u.displayName||'MAGIC User',email:u.email,role:'member',coins:0};
- $('auth').classList.add('hide');$('app').classList.remove('hide');renderProfile();
- try{
-  const ref=doc(db,'users',u.uid);let snap=await getDoc(ref);
-  if(!snap.exists()){
-   await setDoc(ref,{...userData,createdAt:serverTimestamp()});
-   snap=await getDoc(ref);
-  }
-  if(snap.exists())userData={...userData,...snap.data()};
-  renderProfile();
- }catch(e){
-  console.warn('Firestore profile unavailable:',e);
-  $('authMsg').textContent='Account login ho gaya. Profile database abhi load nahi hui.';
- }
- try{loadRooms();}catch(e){console.warn('Rooms could not load:',e);}
- try{loadPosts('hot');}catch(e){console.warn('Posts could not load:',e);}
- try{listenRequests();}catch(e){console.warn('Requests could not load:',e);}
-});
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='profile')renderProfile();if(p==='inbox')loadConversations()}
-function openProfile(){go('profile')}
-function renderProfile(){if(!user)return;let name=userData?.name||user.displayName||'MAGIC User';$('topUser').textContent=name;$('profileName').textContent=name;$('profileEmail').textContent=user.email;$('avatar').textContent=name.slice(0,1).toUpperCase();$('magicId').textContent=user.uid.slice(0,10).toUpperCase();$('coinBalance').textContent=userData?.coins??0;let role=userData?.role||'member';$('rolePill').textContent=role.toUpperCase();let c=[['Music Center','🎵'],['Ranking Center','🏆'],['Effects Center','✨'],['Lucky Bag','🎀'],['Store','🛍'],['Bag','🎒'],['Room Settings','⚙️'],['PK Match','⚔️']];if(role==='owner'||role==='main_manager')c.push(['Owner / Main Manager Panel','👑']);if(role==='super_admin'||role==='owner'||role==='main_manager')c.push(['Super Admin Center','🛡']);$('centers').innerHTML=c.map(x=>`<button class="secondary list-row" onclick="openCenter('${x[0]}')"><span>${x[1]} &nbsp; ${x[0]}</span><span>›</span></button>`).join('')}
-async function loadRooms(){let qy=query(collection(db,'rooms'),orderBy('createdAt','desc'),limit(30));onSnapshot(qy,s=>{let arr=s.docs.map(d=>({id:d.id,...d.data()}));let mine=arr.filter(x=>x.ownerUid===user.uid);$('myRoomHome').innerHTML=mine.length?roomCard(mine[0]):'<span class="muted">You have not created a room yet.</span>';$('myRoomMine').innerHTML=mine.length?mine.map(roomCard).join(''):'<div class="notice">No room yet. Create your first room.</div>';$('hotRooms').innerHTML=arr.map(roomCard).join('')||'<div class="muted">No rooms yet. Create one to get started.</div>';});}
-function roomCard(r){return `<div class="room-card" onclick="enterRoom('${r.id}')"><div class="room-cover">♛</div><div class="room-info"><b>${escapeHtml(r.name||'MAGIC Room')}</b><small>👥 ${r.memberCount||1} · ${escapeHtml(r.region||'Global')}</small></div></div>`}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-window.enterRoom=async id=>{let s=await getDoc(doc(db,'rooms',id));if(!s.exists())return;currentRoom={id,...s.data()};$('voiceRoomName').textContent=currentRoom.name;$('voiceRoom').classList.add('show');$('seats').innerHTML=Array.from({length:10},(_,i)=>`<button class="seat ${i===0?'me':''}" onclick="seatInfo(${i})"><span><em>${i===0?'🎙':'＋'}</em>${i===0?'You':'Open Seat'}</span></button>`).join('');$('memberCount').textContent=(currentRoom.memberCount||1)+' members';if(roomUnsub)roomUnsub();roomUnsub=onSnapshot(collection(db,'rooms',id,'chat'),s=>{$('roomChat').innerHTML=s.docs.map(d=>`<div><b>${escapeHtml(d.data().name||'Member')}:</b> ${escapeHtml(d.data().text||'')}</div>`).join('')});await addDoc(collection(db,'rooms',id,'visits'),{uid:user.uid,at:serverTimestamp()})};
-window.seatInfo=i=>{if(i===0)toggleMic();else alert('Seat selection is a UI preview in this build.')};
-window.leaveRoom=()=>{$('voiceRoom').classList.remove('show');if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}$('micBtn').textContent='🎙 Mic On';if(roomUnsub){roomUnsub();roomUnsub=null}};
-window.keepRoom=()=>alert('Room remains available in the room list.');
-window.toggleMic=async()=>{try{if(micStream){micStream.getAudioTracks().forEach(t=>t.enabled=false);micStream.getTracks().forEach(t=>t.stop());micStream=null;$('micBtn').textContent='🎙 Mic On';$('voiceStatus').textContent='Microphone is off.';return}micStream=await navigator.mediaDevices.getUserMedia({audio:true});$('micBtn').textContent='🔇 Mic Off';$('voiceStatus').textContent='Microphone permission granted. This build tests local mic capture; remote live voice needs WebRTC peer signaling + TURN configuration.'}catch(e){$('voiceStatus').textContent='Microphone unavailable: '+e.message}};
-window.sendRoomChat=async()=>{let text=$('chatInput').value.trim();if(!text||!currentRoom)return;await addDoc(collection(db,'rooms',currentRoom.id,'chat'),{uid:user.uid,name:userData.name,text,createdAt:serverTimestamp()});$('chatInput').value=''};
-window.roomMore=()=>{showModal('Room More',`<button class="secondary" onclick="roomAction('Lucky Bag')">Lucky Bag</button><button class="secondary" onclick="roomAction('Room Settings')">Room Settings</button><button class="secondary" onclick="roomAction('Music')">Music</button><button class="secondary" onclick="roomAction('PK Match')">PK Match</button><button class="secondary" onclick="roomAction('Effects')">Effects</button><button class="secondary" onclick="roomAction('Mic Unlock')">Mic Unlock</button>`)};
-window.roomAction=n=>{closeModal();openCenter(n)};
-async function createRoom(){let name=prompt('Room name?','ㄖ卄 ㄚ乇丂‼️');if(!name)return;try{let r=await addDoc(collection(db,'rooms'),{name,ownerUid:user.uid,ownerName:userData.name,region:'Global',memberCount:1,createdAt:serverTimestamp()});await enterRoom(r.id)}catch(e){alert('Could not create room: '+e.message)}}
-window.showModal=(title,body)=>{$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')};window.closeModal=()=> $('modal').classList.remove('show');
-function openCenter(n){let role=userData?.role||'member';let body='';if(n==='Owner / Main Manager Panel'){if(!['owner','main_manager'].includes(role)){body='<div class="notice">Owner access only.</div>'}else body=['Finance Management','Reports','Coin Sellers Management','VIP / BD / Agency Management','Frames Management','Entry Effects Management','Unique IDs Management'].map(x=>`<div class="list-row">${x}<span class="pill">OWNER</span></div>`).join('')}
-else if(n==='Super Admin Center'){if(!['owner','main_manager','super_admin'].includes(role))body='<div class="notice">Super Admin access only.</div>';else body=['This Month Team Work','Last Month Team Work','Invite BD','Team Work Record','Rules'].map(x=>`<button class="secondary" onclick="centerAction('${x}')">${x}　›</button>`).join('')+'<div class="notice">Allowed: BD Leader/Agency assignment and approved frames, VIP badges, entry effects, unique IDs. No free/unlimited coins, coin-seller management, or appointing Admin/Super Admin.</div>'}
-else if(n==='Wallet')body=`<div class="card"><div class="muted">Virtual coin balance</div><h2 class="gold">${userData?.coins||0}</h2><div class="notice">Testing points only. No cash value, purchases, deposits or withdrawals.</div></div>`;
-else if(n==='Music Center'||n==='Music')body='<input type="file" id="musicFile" accept="audio/*"><div class="muted">Choose an audio file stored on your device. Use only music you have permission to play.</div><audio id="audioPlayer" controls style="width:100%"></audio>';
-else if(n==='Settings')body='<button class="secondary" onclick="editName()">Change display name</button><div class="notice">Account settings for this testing build.</div>';
-else if(n==='Lucky Bag')body='<div class="notice">Virtual points only. No countdown, cash value or cash rewards.</div><div class="tiles">'+['9,999','59,999','99,999','199,999'].map(x=>`<div class="tile"><b>${x}</b><div class="muted">Virtual coins</div></div>`).join('')+'</div><label>Number of users</label><select><option>10</option><option>20</option><option>40</option><option>60</option></select><label>Region</label><select><option>All Regions</option><option>Only Own Region</option></select>';
-else if(n==='Effects Center'||n==='Effects')body=['Entry Effect','Gift Banner','Gift Effect','Game Banner','Lucky Bag Banner'].map(x=>`<button class="secondary" onclick="centerAction('${x}')">${x}　›</button>`).join('');
-else if(n==='Gift Center')body='<div class="notice">Gift catalog is a visual testing placeholder. No paid gifts or transfers are enabled.</div>';
-else if(n==='Store'||n==='Bag')body='<div class="notice">Inventory/store UI is reserved for the next tested feature pass. No purchases are enabled.</div>';
-else if(n==='Ranking Center'||n.includes('Ranking'))body='<div class="row"><button class="secondary">Daily</button><button class="secondary">Weekly</button><button class="secondary">Monthly</button></div><div class="notice">Ranking data will appear when gift/family/CP activity is implemented.</div>';
-else if(n==='Room Settings'||n==='PK Match')body='<div class="notice">'+n+' screen placeholder. Controls will be connected after their exact approved behavior is implemented.</div>';
-else if(n==='Mic Unlock')body='<div class="notice">Mic seat unlock is not enabled in this test build.</div>';
-else body=`<div class="notice">${n} is part of the MAGIC testing layout. Its backend actions are not enabled yet.</div>`;
-showModal(n,body);if(n==='Music Center'||n==='Music')setTimeout(()=>{let f=$('musicFile');if(f)f.onchange=()=>{let a=$('audioPlayer');a.src=URL.createObjectURL(f.files[0]);a.play().catch(()=>{})}},0)}
-window.centerAction=x=>showModal(x,`<div class="notice">${x} is shown in the role-based center. Backend permission checks and record workflows must be configured before production use.</div>`);
-window.editName=async()=>{let n=prompt('New display name',userData.name);if(!n)return;await updateDoc(doc(db,'users',user.uid),{name:n});userData.name=n;renderProfile();closeModal()};
-window.showRanking=n=>openCenter(n);
-window.newPost=()=>showModal('Create Post','<textarea id="postText" placeholder="Share something with MAGIC…"></textarea><input id="postImage" type="file" accept="image/*"><button class="primary" onclick="publishPost()">Publish</button><div class="muted">Text posts are supported. Image upload needs Firebase Storage or another configured image host.</div>');
-window.publishPost=async()=>{let t=$('postText').value.trim();if(!t)return alert('Write a post first.');await addDoc(collection(db,'posts'),{uid:user.uid,name:userData.name,text:t,createdAt:serverTimestamp()});closeModal();loadPosts('hot')};
-window.loadPosts=async mode=>{try{let s=await getDocs(query(collection(db,'posts'),orderBy('createdAt','desc'),limit(40)));$('posts').innerHTML=s.docs.map(d=>`<div class="post"><b>${escapeHtml(d.data().name||'MAGIC member')}</b><p>${escapeHtml(d.data().text||'')}</p><div class="muted">${mode==='following'?'Following feed preview':'HOT · Recent post'}</div></div>`).join('')||'<div class="muted">No posts yet.</div>'}catch(e){$('posts').textContent='Posts unavailable: '+e.message}};
-window.showFriends=async()=>{let s=await getDocs(query(collection(db,'friendships'),where('members','array-contains',user.uid)));showModal('Friends',s.docs.map(d=>`<div class="list-row">${escapeHtml(d.data().otherName||'Friend')}</div>`).join('')||'<div class="muted">No friends yet.</div>')};
-window.showRequests=async()=>{let s=await getDocs(query(collection(db,'friendRequests'),where('toUid','==',user.uid),where('status','==','pending')));showModal('Friend Requests',s.docs.map(d=>`<div class="list-row">${escapeHtml(d.data().fromName||'User')} <button class="primary" onclick="acceptRequest('${d.id}','${d.data().fromUid}')">Accept</button></div>`).join('')||'<div class="muted">No pending requests.</div>')};
-window.acceptRequest=async(id,from)=>{await updateDoc(doc(db,'friendRequests',id),{status:'accepted'});await addDoc(collection(db,'friendships'),{members:[user.uid,from],createdAt:serverTimestamp()});showRequests()};
-function listenRequests(){if(requestUnsub)requestUnsub();requestUnsub=onSnapshot(query(collection(db,'friendRequests'),where('toUid','==',user.uid),where('status','==','pending')),s=>$('requestDot').textContent=s.size?'●':'')}
-async function loadConversations(){$('conversations').innerHTML='<div class="notice">Friend conversations will appear here after a friend is added. Direct messaging is not enabled in this build.</div>'}
-window.simpleInfo=n=>showModal(n,'<div class="notice">No messages yet.</div>');
-window.signOut=async()=>{if(micStream)micStream.getTracks().forEach(t=>t.stop());await firebaseSignOut(auth)};
-</script>
+    <!-- AUTH CARD -->
+    <div id="authScreen" class="card">
+      <h2 id="authTitle">Welcome Back</h2>
+      <div id="authSub" class="desc">Apne MAGIC account mein login karein</div>
+
+      <button id="googleBtn" type="button" class="google-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3.1.6 4.2 1.7l3.1-3.1C17.4 1.8 14.9 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">ya email se</div>
+
+      <div id="nameField" class="field hide">
+        <label for="displayName">Display Name</label>
+        <input id="displayName" type="text" placeholder="Apna naam likhein" maxlength="24" />
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" placeholder="example@gmail.com" autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-box">
+          <input id="password" type="password" placeholder="Kam az kam 6 characters" autocomplete="current-password" />
+          <button type="button" id="togglePass" class="toggle-pass">Show</button>
+        </div>
+      </div>
+
+      <button id="authBtn" class="btn">Sign In</button>
+      <div id="authMsg" class="msg"></div>
+      <div id="switchAuth" class="switch-link">Naya account banana hai? Sign Up</div>
+    </div>
+
+    <!-- HOME TEST CARD -->
+    <div id="homeScreen" class="card hide">
+      <h2>Account Ready! ✨</h2>
+      <div class="desc">Aap successfully login ho chuke hain</div>
+      <div class="stat"><span>Name</span><strong id="userName">—</strong></div>
+      <div class="stat"><span>Magic ID</span><strong id="userMagicId">—</strong></div>
+      <div class="stat"><span>Coins</span><span id="userCoins" class="gold-text">0</span></div>
+      <div id="dbWarn" class="msg"></div>
+      <button id="logoutBtn" class="btn-ghost">Logout</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-2khnkqx8AUuWqYxZxJVTyylJaMBpD7E",
+      authDomain: "magic-13121.firebaseapp.com",
+      databaseURL: "https://magic-13121-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "magic-13121",
+      storageBucket: "magic-13121.firebasestorage.app",
+      messagingSenderId: "338461495605",
+      appId: "1:338461495605:web:61e9c7b08bb0e28b983c7c",
+      measurementId: "G-DFKHWCM9SJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+    let isSignup = false;
+
+    function showMsg(text, ok = false) {
+      const el = $("authMsg");
+      el.textContent = text;
+      el.className = ok ? "msg ok" : "msg";
+    }
+
+    function authError(e) {
+      const map = {
+        "auth/invalid-credential": "Email ya password ghalat hai.",
+        "auth/email-already-in-use": "Is email par account pehle se bana hai. Sign In karein.",
+        "auth/invalid-email": "Sahi email address likhein.",
+        "auth/weak-password": "Password kam az kam 6 characters ka hona chahiye.",
+        "auth/too-many-requests": "Bohat zyada attempts hue. Kuch dair baad try karein.",
+        "auth/network-request-failed": "Internet connection check karein.",
+        "auth/popup-closed-by-user": "Google login popup band kar diya gaya.",
+        "auth/operation-not-allowed": "Firebase Authentication mein yeh login method enable karein.",
+        "auth/unauthorized-domain": "Firebase mein apna GitHub domain (malik09000.github.io) authorize karein."
+      };
+      return map[e?.code] || (e?.message || "Login nahi ho saka.");
+    }
+
+    $("togglePass").onclick = () => {
+      const p = $("password");
+      const show = p.type === "password";
+      p.type = show ? "text" : "password";
+      $("togglePass").textContent = show ? "Hide" : "Show";
+    };
+
+    $("switchAuth").onclick = () => {
+      isSignup = !isSignup;
+      $("authTitle").textContent = isSignup ? "Create Account" : "Welcome Back";
+      $("authSub").textContent = isSignup
+        ? "Join karein aur 500 Welcome Coins paayein"
+        : "Apne MAGIC account mein login karein";
+      $("authBtn").textContent = isSignup ? "Create Account" : "Sign In";
+      $("nameField").classList.toggle("hide", !isSignup);
+      $("switchAuth").textContent = isSignup
+        ? "Pehle se account hai? Sign In"
+        : "Naya account banana hai? Sign Up";
+      showMsg("");
+    };
+
+    $("googleBtn").onclick = async () => {
+      showMsg("Google se connect ho raha hai...", true);
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        showMsg(authError(e));
+      }
+    };
+
+    $("authBtn").onclick = async () => {
+      const email = $("email").value.trim();
+      const pass = $("password").value;
+      const name = $("displayName").value.trim();
+
+      if (isSignup && !name) return showMsg("Apna Display Name enter karein.");
+      if (!email || !pass) return showMsg("Email aur password dono enter karein.");
+
+      $("authBtn").disabled = true;
+      showMsg("Wait karein...", true);
+      try {
+        if (isSignup) {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (e) {
+        showMsg(authError(e));
+      } finally {
+        $("authBtn").disabled = false;
+      }
+    };
+
+    $("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        $("homeScreen").classList.add("hide");
+        $("authScreen").classList.remove("hide");
+        return showMsg("");
+      }
+
+      $("authScreen").classList.add("hide");
+      $("homeScreen").classList.remove("hide");
+      $("dbWarn").textContent = "";
+
+      $("userName").textContent = user.displayName || "Magic User";
+      $("userMagicId").textContent = "Loading...";
+      $("userCoins").textContent = "500 🪙";
+
+      try {
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
+        let data = snap.exists() ? snap.data() : null;
+
+        if (!data) {
+          data = {
+            uid: user.uid,
+            name: user.displayName || "Magic User",
+            email: user.email || "",
+            magicId: Math.floor(100000 + Math.random() * 900000),
+            coins: 500,
+            diamonds: 0,
+            targetGoal: 10000,
+            createdAt: serverTimestamp()
+          };
+          await setDoc(ref, data);
+        }
+
+        $("userName").textContent = data.name;
+        $("userMagicId").textContent = "#" + data.magicId;
+        $("userCoins").textContent = data.coins + " 🪙";
+      } catch (err) {
+        $("userMagicId").textContent = "Offline";
+        $("dbWarn").textContent = "Firestore Database check karein (Test mode mein enable karein).";
+      }
+    });
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#070913" />
+  <title>MAGIC — Voice & Social</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070913;
+      --card: rgba(17, 23, 42, 0.78);
+      --input: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.10);
+      --gold1: #f6d57f;
+      --gold2: #cf9932;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --good: #34d399;
+      --bad: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(79, 70, 229, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(212, 161, 62, 0.18), transparent 40%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .wrap { width: 100%; max-width: 400px; }
+    .brand { text-align: center; margin-bottom: 22px; }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: var(--gold1);
+      background: rgba(246, 213, 127, 0.10);
+      border: 1px solid rgba(246, 213, 127, 0.25);
+      margin-bottom: 10px;
+    }
+    .logo {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #ffffff 20%, var(--gold1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+    h2 { margin: 0 0 4px; font-size: 21px; font-weight: 700; }
+    .desc { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .google-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .google-btn:hover { background: rgba(255, 255, 255, 0.11); }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input-box { position: relative; display: flex; align-items: center; }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--gold1); }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold1), var(--gold2));
+      color: #161004;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 8px 24px rgba(212, 161, 62, 0.28);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .switch-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--gold1);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 18px;
+      text-align: center;
+      color: var(--bad);
+    }
+    .msg.ok { color: var(--good); }
+    .hide { display: none !important; }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 15px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .gold-text { color: var(--gold1); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="badge">LIVE VOICE ROOMS</div>
+      <div class="logo">MAGIC</div>
+      <div class="sub">Connect • Talk • Achieve Targets</div>
+    </div>
+
+    <!-- AUTH CARD -->
+    <div id="authScreen" class="card">
+      <h2 id="authTitle">Welcome Back</h2>
+      <div id="authSub" class="desc">Apne MAGIC account mein login karein</div>
+
+      <button id="googleBtn" type="button" class="google-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3.1.6 4.2 1.7l3.1-3.1C17.4 1.8 14.9 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="divider">ya email se</div>
+
+      <div id="nameField" class="field hide">
+        <label for="displayName">Display Name</label>
+        <input id="displayName" type="text" placeholder="Apna naam likhein" maxlength="24" />
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" placeholder="example@gmail.com" autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-box">
+          <input id="password" type="password" placeholder="Kam az kam 6 characters" autocomplete="current-password" />
+          <button type="button" id="togglePass" class="toggle-pass">Show</button>
+        </div>
+      </div>
+
+      <button id="authBtn" class="btn">Sign In</button>
+      <div id="authMsg" class="msg"></div>
+      <div id="switchAuth" class="switch-link">Naya account banana hai? Sign Up</div>
+    </div>
+
+    <!-- HOME TEST CARD -->
+    <div id="homeScreen" class="card hide">
+      <h2>Account Ready! ✨</h2>
+      <div class="desc">Aap successfully login ho chuke hain</div>
+      <div class="stat"><span>Name</span><strong id="userName">—</strong></div>
+      <div class="stat"><span>Magic ID</span><strong id="userMagicId">—</strong></div>
+      <div class="stat"><span>Coins</span><span id="userCoins" class="gold-text">0</span></div>
+      <div id="dbWarn" class="msg"></div>
+      <button id="logoutBtn" class="btn-ghost">Logout</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-2khnkqx8AUuWqYxZxJVTyylJaMBpD7E",
+      authDomain: "magic-13121.firebaseapp.com",
+      databaseURL: "https://magic-13121-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "magic-13121",
+      storageBucket: "magic-13121.firebasestorage.app",
+      messagingSenderId: "338461495605",
+      appId: "1:338461495605:web:61e9c7b08bb0e28b983c7c",
+      measurementId: "G-DFKHWCM9SJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+    let isSignup = false;
+
+    function showMsg(text, ok = false) {
+      const el = $("authMsg");
+      el.textContent = text;
+      el.className = ok ? "msg ok" : "msg";
+    }
+
+    function authError(e) {
+      const map = {
+        "auth/invalid-credential": "Email ya password ghalat hai.",
+        "auth/email-already-in-use": "Is email par account pehle se bana hai. Sign In karein.",
+        "auth/invalid-email": "Sahi email address likhein.",
+        "auth/weak-password": "Password kam az kam 6 characters ka hona chahiye.",
+        "auth/too-many-requests": "Bohat zyada attempts hue. Kuch dair baad try karein.",
+        "auth/network-request-failed": "Internet connection check karein.",
+        "auth/popup-closed-by-user": "Google login popup band kar diya gaya.",
+        "auth/operation-not-allowed": "Firebase Authentication mein yeh login method enable karein.",
+        "auth/unauthorized-domain": "Firebase mein apna GitHub domain (malik09000.github.io) authorize karein."
+      };
+      return map[e?.code] || (e?.message || "Login nahi ho saka.");
+    }
+
+    $("togglePass").onclick = () => {
+      const p = $("password");
+      const show = p.type === "password";
+      p.type = show ? "text" : "password";
+      $("togglePass").textContent = show ? "Hide" : "Show";
+    };
+
+    $("switchAuth").onclick = () => {
+      isSignup = !isSignup;
+      $("authTitle").textContent = isSignup ? "Create Account" : "Welcome Back";
+      $("authSub").textContent = isSignup
+        ? "Join karein aur 500 Welcome Coins paayein"
+        : "Apne MAGIC account mein login karein";
+      $("authBtn").textContent = isSignup ? "Create Account" : "Sign In";
+      $("nameField").classList.toggle("hide", !isSignup);
+      $("switchAuth").textContent = isSignup
+        ? "Pehle se account hai? Sign In"
+        : "Naya account banana hai? Sign Up";
+      showMsg("");
+    };
+
+    $("googleBtn").onclick = async () => {
+      showMsg("Google se connect ho raha hai...", true);
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        showMsg(authError(e));
+      }
+    };
+
+    $("authBtn").onclick = async () => {
+      const email = $("email").value.trim();
+      const pass = $("password").value;
+      const name = $("displayName").value.trim();
+
+      if (isSignup && !name) return showMsg("Apna Display Name enter karein.");
+      if (!email || !pass) return showMsg("Email aur password dono enter karein.");
+
+      $("authBtn").disabled = true;
+      showMsg("Wait karein...", true);
+      try {
+        if (isSignup) {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (e) {
+        showMsg(authError(e));
+      } finally {
+        $("authBtn").disabled = false;
+      }
+    };
+
+    $("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        $("homeScreen").classList.add("hide");
+        $("authScreen").classList.remove("hide");
+        return showMsg("");
+      }
+
+      $("authScreen").classList.add("hide");
+      $("homeScreen").classList.remove("hide");
+      $("dbWarn").textContent = "";
+
+      $("userName").textContent = user.displayName || "Magic User";
+      $("userMagicId").textContent = "Loading...";
+      $("userCoins").textContent = "500 🪙";
+
+      try {
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
+        let data = snap.exists() ? snap.data() : null;
+
+        if (!data) {
+          data = {
+            uid: user.uid,
+            name: user.displayName || "Magic User",
+            email: user.email || "",
+            magicId: Math.floor(100000 + Math.random() * 900000),
+            coins: 500,
+            diamonds: 0,
+            targetGoal: 10000,
+            createdAt: serverTimestamp()
+          };
+          await setDoc(ref, data);
+        }
+
+        $("userName").textContent = data.name;
+        $("userMagicId").textContent = "#" + data.magicId;
+        $("userCoins").textContent = data.coins + " 🪙";
+      } catch (err) {
+        $("userMagicId").textContent = "Offline";
+        $("dbWarn").textContent = "Firestore Database check karein (Test mode mein enable karein).";
+      }
+    });
+  </script>
 </body>
 </html>
