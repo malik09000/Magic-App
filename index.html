@@ -53,13 +53,12 @@ input,textarea,select{width:100%;background:#0e0a19;color:var(--text);border:1px
 <div id="auth" class="auth">
  <div class="logo" style="text-align:center;font-size:34px;margin:28px 0">MAGIC</div>
  <div class="card stack">
-  <h2 id="authTitle">Welcome to MAGIC</h2><div class="muted">Sign in or create your testing account</div>
+  <h2 id="authTitle">Welcome to MAGIC</h2><div class="muted">Sign in or create your testing account using your email address</div>
   <div class="field"><label>Email</label><input id="email" type="email" placeholder="Email address"></div>
   <div class="field"><label>Password</label><input id="password" type="password" placeholder="At least 6 characters"></div>
   <input id="displayName" placeholder="Display name (for sign up)">
-  <button class="primary full" id="authBtn" type="button">Sign In</button>
-  <button class="secondary full" id="googleAuthBtn" type="button">Continue with Google</button>
-  <button class="secondary full" id="switchAuth" type="button">Create new account</button>
+  <button class="primary full" id="authBtn">Sign In</button>
+  <button class="secondary full" id="switchAuth">Create new account</button>
   <div class="muted" id="authMsg"></div>
  </div>
 </div>
@@ -104,7 +103,7 @@ input,textarea,select{width:100%;background:#0e0a19;color:var(--text);border:1px
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -123,10 +122,62 @@ window.go=go;window.openProfile=openProfile;window.createRoom=createRoom;window.
 function msg(s){$('authMsg').textContent=s}
 $('switchAuth').onclick=()=>{isSignup=!isSignup;$('authTitle').textContent=isSignup?'Create your MAGIC account':'Welcome to MAGIC';$('authBtn').textContent=isSignup?'Create Account':'Sign In';$('displayName').classList.toggle('hide',!isSignup);$('switchAuth').textContent=isSignup?'I already have an account':'Create new account';msg('')};
 $('displayName').classList.add('hide');
-$('authBtn').onclick=async()=>{let email=$('email').value.trim(),pass=$('password').value,name=$('displayName').value.trim();try{msg('');if(!email||!pass)throw Error('Enter your email and password.');$('authBtn').disabled=true;if(isSignup){if(!name)throw Error('Enter your display name.');let c=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(c.user,{displayName:name});await setDoc(doc(db,'users',c.user.uid),{uid:c.user.uid,name,email,role:'member',coins:0,createdAt:serverTimestamp()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){msg(e.code?`${e.message} (${e.code})`:e.message)}finally{$('authBtn').disabled=false}};
-const googleProvider=new GoogleAuthProvider();
-$('googleAuthBtn').onclick=async()=>{try{msg('');$('googleAuthBtn').disabled=true;await signInWithPopup(auth,googleProvider)}catch(e){msg(e.code?`${e.message} (${e.code})`:e.message)}finally{$('googleAuthBtn').disabled=false}};
-onAuthStateChanged(auth,async u=>{user=u;if(!u){$('auth').classList.remove('hide');$('app').classList.add('hide');return}try{let r=doc(db,'users',u.uid),s=await getDoc(r);if(!s.exists()){await setDoc(r,{uid:u.uid,name:u.displayName||'MAGIC User',email:u.email,role:'member',coins:0,createdAt:serverTimestamp()});s=await getDoc(r)}userData=s.data();$('auth').classList.add('hide');$('app').classList.remove('hide');renderProfile();loadRooms();loadPosts('hot');listenRequests()}catch(e){alert('Firebase error: '+e.message)}});
+function authError(e){
+ const code=e?.code||'';
+ const messages={
+  'auth/invalid-email':'Email address sahi nahi hai.',
+  'auth/user-not-found':'Is email ka account nahi mila. Pehle Create new account karein.',
+  'auth/wrong-password':'Password ghalat hai. Dobara check karein.',
+  'auth/invalid-credential':'Email ya password ghalat hai.',
+  'auth/email-already-in-use':'Is email par account pehle se bana hua hai. Sign In karein.',
+  'auth/weak-password':'Password kam az kam 6 characters ka hona chahiye.',
+  'auth/too-many-requests':'Bohat zyada attempts hue. Kuch dair baad dobara try karein.',
+  'auth/network-request-failed':'Internet connection check karein.',
+  'auth/operation-not-allowed':'Firebase mein Email/Password sign-in enable nahi hai.',
+  'auth/unauthorized-domain':'Firebase Authentication mein GitHub Pages domain authorize karein.'
+ };
+ return messages[code] || (e?.message || 'Login nahi ho saka. Dobara koshish karein.');
+}
+$('authBtn').onclick=async()=>{
+ const email=$('email').value.trim(),pass=$('password').value,name=$('displayName').value.trim();
+ if(!email||!pass){msg('Email aur password dono enter karein.');return;}
+ if(isSignup&&!name){msg('Display name enter karein.');return;}
+ if(isSignup&&pass.length<6){msg('Password kam az kam 6 characters ka hona chahiye.');return;}
+ const btn=$('authBtn');btn.disabled=true;btn.textContent=isSignup?'Creating account…':'Signing in…';msg('');
+ try{
+  if(isSignup){
+   const credential=await createUserWithEmailAndPassword(auth,email,pass);
+   try{await updateProfile(credential.user,{displayName:name});}catch(profileError){console.warn('Display name update failed:',profileError);}
+   // Firestore profile is created by the auth listener; a rules error must not undo a successful signup.
+  }else{
+   await signInWithEmailAndPassword(auth,email,pass);
+  }
+ }catch(e){msg(authError(e));}
+ finally{btn.disabled=false;btn.textContent=isSignup?'Create Account':'Sign In';}
+};
+let appStartedForUid=null;
+onAuthStateChanged(auth,async u=>{
+ user=u;
+ if(!u){appStartedForUid=null;userData=null;$('auth').classList.remove('hide');$('app').classList.add('hide');return;}
+ $('auth').classList.add('hide');$('app').classList.remove('hide');
+ userData={uid:u.uid,name:u.displayName||'MAGIC User',email:u.email||'',role:'member',coins:0};
+ renderProfile();
+ if(appStartedForUid!==u.uid){appStartedForUid=u.uid;loadRooms();loadPosts('hot');listenRequests();}
+ // Load/create the Firestore profile in the background; authentication remains usable if rules need setup.
+ try{
+  const profileRef=doc(db,'users',u.uid);let snap=await getDoc(profileRef);
+  if(snap.exists()){
+   userData={...userData,...snap.data()};
+  }else{
+   const starter={uid:u.uid,name:u.displayName||'MAGIC User',email:u.email||'',role:'member',coins:0,createdAt:serverTimestamp()};
+   await setDoc(profileRef,starter);userData={...userData,...starter};
+  }
+  renderProfile();
+ }catch(e){
+  console.warn('MAGIC profile could not load; continuing with basic account profile:',e);
+  $('topUser').textContent=userData.name;
+ }
+});
 function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='profile')renderProfile();if(p==='inbox')loadConversations()}
 function openProfile(){go('profile')}
 function renderProfile(){if(!user)return;let name=userData?.name||user.displayName||'MAGIC User';$('topUser').textContent=name;$('profileName').textContent=name;$('profileEmail').textContent=user.email;$('avatar').textContent=name.slice(0,1).toUpperCase();$('magicId').textContent=user.uid.slice(0,10).toUpperCase();$('coinBalance').textContent=userData?.coins??0;let role=userData?.role||'member';$('rolePill').textContent=role.toUpperCase();let c=[['Music Center','🎵'],['Ranking Center','🏆'],['Effects Center','✨'],['Lucky Bag','🎀'],['Store','🛍'],['Bag','🎒'],['Room Settings','⚙️'],['PK Match','⚔️']];if(role==='owner'||role==='main_manager')c.push(['Owner / Main Manager Panel','👑']);if(role==='super_admin'||role==='owner'||role==='main_manager')c.push(['Super Admin Center','🛡']);$('centers').innerHTML=c.map(x=>`<button class="secondary list-row" onclick="openCenter('${x[0]}')"><span>${x[1]} &nbsp; ${x[0]}</span><span>›</span></button>`).join('')}
